@@ -6,6 +6,7 @@ import { useUserRelationScope } from '~/composables/useUserRelationScope'
 import { useVideoCardSharedStyles } from '~/composables/useVideoCardSharedStyles'
 import { hasVisibleVideoCardMenuAction, settings } from '~/logic'
 import type { VideoCardLayoutSetting } from '~/logic/storage'
+import { Type as ThreePointV2Type } from '~/models/video/appForYou'
 import { calcCurrentTime, numFormatter } from '~/utils/dataFormatter'
 import { recordVideoVisit } from '~/utils/videoVisitHistory'
 
@@ -67,6 +68,17 @@ if (props.manageRelationScope) {
 }
 
 // 数据现在在转换阶段已经完成 HTML 解码，直接使用 props
+const quickDislike = ref(false)
+const canQuickDislike = computed(() =>
+  Boolean(
+    props.video &&
+    !props.skeleton &&
+    !isRemoved.value &&
+    (props.type === 'rcmd' ||
+      (props.type === 'appRcmd' &&
+        props.video.threePointV2?.some((option) => option.type === ThreePointV2Type.Dislike))),
+  ),
+)
 const logic = useVideoCardLogic(props, props.persistentState)
 // Keep menus, keyboard focus (handled by the grid), and fullscreen previews alive.
 defineExpose({
@@ -406,6 +418,8 @@ provide('getVideoType', () => props.type!)
           v-on="coverSkeleton ? {} : coverEvents"
         >
           <VideoCardCover
+            :can-quick-dislike="canQuickDislike"
+            @quick-dislike="quickDislike = true"
             v-model:preview-time="logic.videoCurrentTime.value"
             :skeleton="coverSkeleton"
             :video="props.video"
@@ -474,8 +488,13 @@ provide('getVideoType', () => props.type!)
     </div>
 
     <!-- More menu -->
-    <Teleport v-if="logic.showVideoOptions.value && props.video && showMoreButton" :to="mainAppRef">
+    <Teleport
+      v-if="props.video && (quickDislike || (logic.showVideoOptions.value && showMoreButton))"
+      :to="mainAppRef"
+    >
       <VideoCardContextMenu
+        :key="Number(quickDislike)"
+        :quick-dislike="quickDislike"
         :video="{
           ...props.video,
           url: logic.videoUrl.value,
@@ -483,7 +502,10 @@ provide('getVideoType', () => props.type!)
         :context-menu-styles="logic.videoOptionsFloatingStyles.value"
         :is-following-page="props.isFollowingPage"
         :trigger-element="logic.moreBtnRef.value"
-        @close="logic.showVideoOptions.value = false"
+        @close="
+          quickDislike = false;
+          logic.showVideoOptions.value = false
+        "
         @removed="logic.handleRemoved"
       />
     </Teleport>

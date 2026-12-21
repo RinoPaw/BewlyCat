@@ -6,6 +6,7 @@ import Icon from '~/components/Icon.vue'
 import LazyPicture from '~/components/LazyPicture.vue'
 import MaskDismissButton from '~/components/MaskDismissButton.vue'
 import Progress from '~/components/Progress.vue'
+import Tooltip from '~/components/Tooltip.vue'
 import WatchLaterCoverButton from '~/components/WatchLaterCoverButton.vue'
 import { useVideoPreviewSwipeSeek } from '~/composables/useVideoPreviewSwipeSeek'
 import { settings } from '~/logic'
@@ -22,6 +23,7 @@ interface Props {
   video?: Video
   layout: 'modern' | 'old'
   horizontal?: boolean
+  canQuickDislike?: boolean
   removed: boolean
   /** 覆盖默认的「视频已移除」文案 */
   removedMessage?: string
@@ -60,6 +62,7 @@ interface Props {
 
 const props = defineProps<Props>()
 const emit = defineEmits<{
+  quickDislike: []
   undo: []
   confirmRemoved: []
   cancelRemoved: []
@@ -757,7 +760,27 @@ watch(previewIdentity, () => {
           {{ video?.badge?.text }}
         </div>
 
-        <!-- 封面右上角稍后再看：仅在首次悬停或聚焦封面后挂载，避免未交互卡片常驻按钮与 Tooltip 实例 -->
+        <!-- Mount both cover actions lazily on hover or focus. -->
+        <div
+          v-if="hasActivatedCoverOverlay && canQuickDislike && !$slots.coverTopLeft"
+          class="bew-quick-dislike"
+        >
+          <Tooltip
+            :content="$t('video_card.operation.not_interested')"
+            placement="bottom-left"
+            type="dark"
+            floating
+          >
+            <button
+              type="button"
+              class="bew-cover-action-btn"
+              :aria-label="$t('video_card.operation.not_interested')"
+              @click.stop.prevent="emit('quickDislike')"
+            >
+              <i i-solar:confounded-circle-bold-duotone aria-hidden="true" />
+            </button>
+          </Tooltip>
+        </div>
         <WatchLaterCoverButton
           v-if="hasActivatedCoverOverlay && showWatcherLater && watchLaterTarget"
           :target="watchLaterTarget"
@@ -833,6 +856,15 @@ watch(previewIdentity, () => {
     </template>
   </div>
 </template>
+
+<style scoped>
+.bew-quick-dislike {
+  position: absolute;
+  top: var(--bew-space-1);
+  left: var(--bew-space-1);
+  z-index: 3;
+}
+</style>
 
 <style lang="scss" scoped>
 .video-card-rank-badge,

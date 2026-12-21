@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
     <Tooltip :content="label" :placement="tooltipPlacement" type="dark" floating>
       <button
         type="button"
-        class="bew-watch-later-cover__btn"
+        class="bew-watch-later-cover__btn bew-cover-action-btn"
         :class="[
           `bew-watch-later-cover__btn--${size}`,
           { 'is-added': added, 'is-loading': loading },
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .bew-watch-later-cover {
   position: absolute;
   top: var(--bew-space-1);
@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
   z-index: 3;
 }
 
-.bew-watch-later-cover__btn {
+.bew-cover-action-btn {
   display: grid;
   width: 32px;
   height: 32px;
@@ -144,14 +144,14 @@ onBeforeUnmount(() => {
   font-size: 16px;
 }
 
-.bew-watch-later-cover__btn:hover,
-.bew-watch-later-cover__btn:focus-visible,
+.bew-cover-action-btn:hover,
+.bew-cover-action-btn:focus-visible,
 .bew-watch-later-cover__btn.is-persistent {
   opacity: 1;
   transform: scale(1);
 }
 
-.bew-watch-later-cover__btn:hover {
+.bew-cover-action-btn:hover {
   background: rgb(0 0 0 / 78%);
 }
 
@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
   background: color-mix(in oklab, var(--bew-theme-color), #000 16%);
 }
 
-.bew-watch-later-cover__btn:focus-visible {
+.bew-cover-action-btn:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
@@ -174,22 +174,14 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bew-watch-later-cover__btn {
+  .bew-cover-action-btn {
     transition: none;
     transform: none;
   }
 }
-</style>
 
-<!--
-  宿主联动规则必须放在非 scoped 块：Vue scoped 样式的 :global() 只支持包裹整条选择器，
-  「:global(.host:hover) .btn」这种混合写法编译后会丢失后代关系，导致规则误挂到宿主元素。
-  封面容器静态携带 bew-cover-action-host 类（不依赖运行时探测父节点），类名带 bew- 前缀
-  不会与其他样式冲突；过渡仍由 scoped 块中的按钮规则提供。
--->
-<style lang="scss">
-.bew-cover-action-host:hover .bew-watch-later-cover__btn,
-.bew-cover-action-host:focus-within .bew-watch-later-cover__btn {
+.bew-cover-action-host:hover .bew-cover-action-btn,
+.bew-cover-action-host:focus-within .bew-cover-action-btn {
   opacity: 1;
   transform: scale(1);
 }

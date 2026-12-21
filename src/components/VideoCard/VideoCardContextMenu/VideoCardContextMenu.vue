@@ -25,6 +25,7 @@ import ContextMenuPanel from './ContextMenuPanel.vue'
 
 const props = withDefaults(
   defineProps<{
+    quickDislike?: boolean
     video: Video
     contextMenuStyles: CSSProperties
     isFollowingPage?: boolean
@@ -100,7 +101,7 @@ const recommendationGroup = computed((): ContextMenuPanelItem[] => {
   }
   return []
 })
-const showContextMenu = ref<boolean>(true)
+const showContextMenu = ref<boolean>(!props.quickDislike)
 const showDislikeDialog = ref<boolean>(false)
 const showFavoriteDialog = ref(false)
 const showBlockUserDialog = ref<boolean>(false)
@@ -414,6 +415,13 @@ async function submitWebDislike(reasonId: number) {
     loadingWebDislike.value = false
   }
 }
+
+onMounted(() => {
+  if (!props.quickDislike) return
+  if (getVideoType() === 'rcmd') handleWebMoreCommand(1)
+  else if (getVideoType() === 'appRcmd') openAppDislikeDialog()
+  else handleClose()
+})
 
 function handleWebMoreCommand(reasonId: number) {
   handleRemoved()
